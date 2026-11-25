@@ -9,15 +9,15 @@ One item per run. The user decides at three points: which option, whether it get
 
 ## 1. Pick the item
 
-Read `TODO.md`. `# Priorities` is the queue: three lanes (Trust, Friction, Bets), each with its own legend, which is the source of truth for the wording below.
+**Do not read `TODO.md` whole** (it is long, and a full read costs about 35k tokens). Find the sections with `grep -n '^#' TODO.md` and read only `# Priorities` up to `## Problems` (about 100 lines): three lanes (Trust, Friction, Bets), each with its own legend, which is the source of truth for the wording below. `docs/archive.md` (closed items, older review entries) is never read unless the item's block points to it and you need the history.
 
 - If the user named an id, take that one.
 - Otherwise follow the order of work in `# Priorities`: (1) the top row of **Trust** that is not blocked (an `unverified` row means the step is to verify or instrument, not to fix); (2) then alternate between the next step of the **active bet** and the highest-scoring **Friction** row (scores within about 30% are a tie, then the smaller build; a reach tier of 1 from "no data" means no evidence, say so). Look at the last commits and `# DONE` to see which of the two came last. Bets other than the active one are never picked unasked; skip rows marked not scored.
-- Items below the table (details under "## Problems" and "# Contemplating / Ideas") hold evidence, cause, plan and open questions. Read the item's detail block and anything it links to.
+- Items below the table (details under "## Problems" and "# Contemplating / Ideas") hold evidence, cause, plan and open questions. Find the block with `grep -n '^- \*\*<ID>\*\*' TODO.md` and read from that line to the next `- **` (use `offset` and `limit`), plus anything it links to.
 
 ## 2. Report it
 
-Lead with the user problem and who is affected (Johannes works in B2B/UX: problem and stakeholder impact first, implementation later). Then a compact block:
+**Keep it short: at most about 15 lines for the report and about 15 for the options, tables or one line per point, no pasted evidence.** Johannes reads the chat, not a log: the detail goes into `TODO.md` only if it is new, and into the chat only when he asks. Lead with the user problem and who is affected (Johannes works in B2B/UX: problem and stakeholder impact first, implementation later). Then a compact block:
 
 - id and title, status (what is already done, what is open)
 - the lane and why it is next (Trust: what is wrong or stale and since when; Friction: reach with the sample, "34 of 109 sessions", severity, build, carry, score and rank; Bet: the hypothesis and metric)
@@ -34,7 +34,7 @@ Verify before you claim. The TODO's cause is a hypothesis; a diagnosis in an ear
 
 ## 4. Options and pick
 
-Give 2-4 options, each with: what changes, build (1 / 2 / 4, see the legend) and carry, risk and downside, effect on the item's lane position (score for Friction) and on neighbouring items (e.g. I10 overlaps P3). One of them may be "measure first" (add an event). Recommend one in a sentence, with the reason. Include "do nothing / drop it" when the evidence is thin.
+Give 2-4 options, each in one or two lines: what changes, build (1 / 2 / 4, see the legend) and carry, the risk, and the effect on the item's lane position (score for Friction) and on neighbouring items (e.g. I10 overlaps P3). One of them may be "measure first" (add an event). Recommend one in a sentence, with the reason. Include "do nothing / drop it" when the evidence is thin.
 
 Then ask with `AskUserQuestion` (options as choices, recommended first). Wait for the answer. A message like "what about X?" is a new option to evaluate, not a pick.
 
@@ -61,13 +61,14 @@ Ask whether it is OK to commit (`wrap_up` question, or `AskUserQuestion` when th
 
 ## 9. Update TODO.md, then commit
 
-- In `TODO.md`: mark the item done in its detail block (what was done, date as dd.mm.), remove it from its lane table, add one line under `# DONE`. A Trust item is only done with a **decay check** (something that notices it rotting again); if there is none, keep the row and say what is missing. After a Bet ships, write the measurement date and baseline into its block and keep it as the active bet until the metric is read; then ask Johannes which bet is next. Re-score Friction rows whose reach or build changed because of this work. Put new findings in as new items in the right lane (same legends).
+- In `TODO.md`: mark the item done in its detail block (what was done, date as dd.mm.; **at most 4 lines**: the result, the test, the decay check), remove it from its lane table, add one line under `# DONE`, then **move the finished detail block to `docs/archive.md` under `# Closed items`** and leave a one-line stub in its place (`- **<ID>** <title> — **closed, details in \`docs/archive.md\`**`), so `TODO.md` only holds open work. A block that stays open stays within about 6 lines and 1,200 characters, with no `review N` lines: rewrite, do not extend. A Trust item is only done with a **decay check** (something that notices it rotting again); if there is none, keep the row and say what is missing. After a Bet ships, write the measurement date and baseline into its block and keep it as the active bet until the metric is read; then ask Johannes which bet is next. Re-score Friction rows whose reach or build changed because of this work. Put new findings in as new items in the right lane (same legends).
 - Commit rules from `CLAUDE.md`: one short lowercase subject line, no body unless the why is not obvious (max 2-3 lines), plus any attribution line the session asks for. Commit on `main`. For an own branch: commit on the branch, then ask nothing more, switch to `main`, merge it, delete the branch.
 - Never push unless asked. Report the commit hash.
 - Update the memory note `umami-session-review-progress` if the item came from a review finding.
 
 ## Don'ts
 
+- Do not write long reports: no long evidence recaps, no repeated option lists, a closing message of at most about 10 lines.
 - Do not do two items in one run, and do not start the next one unasked. End by naming the next item in the queue (lane, and the score for Friction).
 - Do not build while options are open, and do not treat a clarifying question as a pick.
 - Do not change `libraries.json`, scraping behaviour or deleted-feature decisions with fixed dates (06.11., 22.12.) outside the picked item.

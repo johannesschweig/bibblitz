@@ -42,7 +42,7 @@ BibBlitz (bibblitz.de) — a Nuxt 4 / Vue 3 / Tailwind 4 front end for the Berli
 
 **Analytics** — Umami loaded via script in `nuxt.config.ts`; use the `useUmami().track(event, data)` composable. The script has `data-domains="bibblitz.de,www.bibblitz.de"`, so localhost and preview deployments never send data. Only for browser testing on the live bibblitz.de set `localStorage['umami.disabled']='1'` first (or use `/dev`).
 
-`TODO.md` is the product backlog/ideas log (known scraping edge cases are listed there).
+`TODO.md` is the product backlog/ideas log (known scraping edge cases are listed there). It holds open work only, with short detail blocks (about 6 lines each, the rule is in its header): read the top (`# Priorities`) and one item's block with `grep -n`, not the whole file. Closed items and older review entries are in `docs/archive.md` (not read by default).
 
 ## Docs: read before working on these
 

@@ -11,7 +11,7 @@ Review history and the cutoff live in `scripts/umami/review-state.json` (`review
 
 ## 1. Prepare
 
-1. Read `TODO.md` completely: the three lanes under `# Priorities` (Trust, Friction, Bets) with their legends, the detail blocks, `# DONE` and `# DROPPED`. You need it to recognise known problems and to write new items in the same format.
+1. Read the top of `TODO.md` up to `## Problems` (the three lanes under `# Priorities`: Trust, Friction, Bets, with their legends; about 100 lines, **not the whole file**), then the detail block of an item only when a visit touches it (`grep -n '^- \*\*<ID>\*\*' TODO.md`, read to the next `- **`). Older review entries and closed items are in `docs/archive.md`: do not read it. You need this to recognise known problems and to write new items in the same format.
 2. Read `scripts/umami/review-state.json`. Tell the user the window you will review ("after 29.10. 08:24Z, review 4").
 3. Read the "Feature inventory" in `docs/analytics.md` so you know what each event means and when it was introduced (an event that does not exist in the window cannot show anything).
 
@@ -72,8 +72,8 @@ curl -s 'http://localhost:3210/api/detail?id=<id>' | head -c 600
 
 Edit `TODO.md` in the format it already uses. Match the style of the neighbouring items; the legend at the top of the table is the source of truth.
 
-- **Known problem seen again**: add to the existing item's `evidence:` (pool the counts, say which review), correct reach if the picture changed, update `status:`. Do not create a duplicate. If a problem from `# DONE` or `# DROPPED` came back, say so in the item and in your report. Decisions marked as final stay final (for example the logo clears the results on purpose, P3).
-- **New UX problem** (something visitors hit): next free `P<n>` under `## Problems`, with the labels that apply: `evidence:` (counts as "n of N visits", example queries or record IDs, review number and date), `cause:` (mark hypotheses), `repro:`, `plan:` / `ideas:`, `effort:` (why this size, the risk), `open:`, `status:`.
+- **Known problem seen again**: **do not add a paragraph or a `review N` line.** Put the pooled counts into the `Reach` cell of the lane table ("n of N visits") and correct tier and score if the picture changed. Touch the detail block only for a new kind of case (one sentence) or a changed status, and keep the block within about 6 lines and 1,200 characters (rewrite the evidence line instead of extending it). A review with nothing new for an item changes the counts and nothing else; do not write "clean window" prose. Do not create a duplicate. If a problem from `# DONE` or `# DROPPED` came back, say so in the item and in your report. Decisions marked as final stay final (for example the logo clears the results on purpose, P3).
+- **New UX problem** (something visitors hit): next free `P<n>` under `## Problems`, with the labels that apply, **kept short (about 6 lines and 1,200 characters in all)**: `evidence:` (counts as "n of N visits", example queries or record IDs, review number and date), `cause:` (mark hypotheses), `repro:`, `plan:` / `ideas:`, `effort:` (why this size, the risk), `open:`, `status:`.
 - **New idea or observation without a hit in the data**: next free `I<n>` under `# Contemplating / Ideas`.
 - **Table row** for every new or changed item, in the lane it belongs to. Wrong or stale information (a confirmed bug, a record the scraper gets wrong, data that went out of date) is **Trust**: no score, give it a `decay:` line (how we notice it rotting again) and place it by judgement. Something visitors hit but that shows no wrong information is **Friction**: raw reach ("n of N visits") and tier (3 = 5% or more of visits, 2 = 2-4%, 1 = below or no data), severity (1 convenience, 2 dead end or wasted effort), build (1 = one session of about 1 h, 2 = a few sessions, 4 = more than a day or a decision first), carry (`-`, `watch`, `chore`), score = tier x severity / build; re-score the existing Friction rows whose counts changed and re-sort. An idea without a hit in the data is a **Bet**: no score, evidence/source, build, carry. Never promote a Bet on your own: only say in the report that session data now supports it, and move it to Friction if it does. Keep the sample sizes in the Friction legend current.
 - Keep ids unique. (Check with `grep -o '^| [PI][0-9]*' TODO.md | sort | uniq -d`.)
@@ -83,9 +83,9 @@ Edit `TODO.md` in the format it already uses. Match the style of the neighbourin
 ## 6. Close the review
 
 1. `scripts/umami/review-state.json`: set `reviewedUntil` to `summary.latestEvent` and append `{ "n", "date" (today), "until", "visits" }` to `reviews`. Do this only after the TODO edit succeeded, otherwise the next run skips unreviewed data.
-2. Update the memory note `umami-session-review-progress` (one new paragraph: window, counts, findings with their status; the cutoff itself now lives in the state file).
+2. Update the memory note `umami-session-review-progress`: **replace** the "last review" paragraph (window, counts, open findings with their status; the cutoff itself lives in the state file) and do not append. The note stays under about 25 lines.
 3. Do not commit unless the user asks (commit rules in `CLAUDE.md`: one short lowercase subject line).
-4. Report in chat, plain and short:
+4. Report in chat, plain and short (**at most about 20 lines**, a table for the new problems):
    - window, number of visits and searches, anything unusual about the traffic
    - **new problems** (id, lane, one-line user problem, reach, severity, build, score for Friction, verified / unverified)
    - **known problems** with changed numbers, **fixes that worked**, and what you looked for but did not find
