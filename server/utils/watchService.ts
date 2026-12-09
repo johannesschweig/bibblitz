@@ -209,6 +209,8 @@ export async function runWatches(deps: WatchDeps, options: RunOptions): Promise<
       break
     }
     if (!record.success) {
+      // Only the record id and the error text, no personal data
+      console.error(`[watch] record ${mediaId} failed:`, 'error' in record ? record.error : 'unknown error')
       for (const row of rows) push(report, { who: maskEmail(row.email), mediaId, title: row.mediaTitle, action: 'record-failed' })
       continue
     }
